@@ -31,8 +31,8 @@ function Meals() {
         apiService.getMeals(),
         apiService.getStudents(),
       ]);
-      setMeals(Array.isArray(mealsRes.data) ? mealsRes.data : []);
-      setStudents(Array.isArray(studentsRes.data) ? studentsRes.data : []);
+      setMeals(Array.isArray(mealsRes) ? mealsRes : []);
+      setStudents(Array.isArray(studentsRes) ? studentsRes : []);
     } catch (error) {
       console.error('Meals fetch error:', error);
       toast.error('Failed to load data');

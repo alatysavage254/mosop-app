@@ -57,6 +57,11 @@ export const register = async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid email format' });
     }
     
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ error: 'Email already exists' });
+    }
+    
     const user = await User.create({
       name,
       email,

@@ -1,10 +1,18 @@
 import jwt from 'jsonwebtoken';
 
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET must be set in environment variables');
+  }
+  return secret;
+};
+
 // Generate JWT token
 export const generateToken = (userId, role, school) => {
   return jwt.sign(
     { userId, role, school },
-    process.env.JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: '24h' }
   );
 };

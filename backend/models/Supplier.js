@@ -3,17 +3,14 @@ import mongoose from 'mongoose';
 const supplierSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true,
     trim: true
   },
   contact: {
     phone: {
-      type: String,
-      required: true
+      type: String
     },
     email: {
-      type: String,
-      required: true
+      type: String
     },
     address: {
       type: String

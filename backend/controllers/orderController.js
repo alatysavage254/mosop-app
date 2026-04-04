@@ -42,35 +42,17 @@ export const getOrderById = async (req, res, next) => {
 // Create order (admin only)
 export const createOrder = async (req, res, next) => {
   try {
-    const { supplier: supplierId, items, deliveryDate } = req.body;
+    const { supplier, items, deliveryDate } = req.body;
     
-    if (!supplierId || !items || !deliveryDate) {
-      return res.status(400).json({ error: 'Supplier, items, and delivery date are required' });
-    }
-    
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: 'At least one item is required' });
-    }
-    
-    // Validate supplier exists
-    const supplier = await Supplier.findById(supplierId);
-    if (!supplier) {
-      return res.status(400).json({ error: 'Supplier not found' });
-    }
-    
-    // Validate items
-    for (const item of items) {
-      if (!item.name || !item.quantity || !item.unit) {
-        return res.status(400).json({ error: 'Each item must have name, quantity, and unit' });
-      }
-      if (item.quantity < 1) {
-        return res.status(400).json({ error: 'Item quantity must be at least 1' });
-      }
+    // Process items - ensure it's an array of strings
+    let processedItems = [];
+    if (Array.isArray(items)) {
+      processedItems = items.filter(item => item && typeof item === 'string' && item.trim());
     }
     
     const order = await Order.create({
-      supplier: supplierId,
-      items,
+      supplier,
+      items: processedItems,
       deliveryDate,
       status: 'pending'
     });
@@ -82,7 +64,7 @@ export const createOrder = async (req, res, next) => {
   }
 };
 
-// Update order (admin only)
+// Update order
 export const updateOrder = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id);
@@ -93,7 +75,12 @@ export const updateOrder = async (req, res, next) => {
     
     const { items, deliveryDate, status } = req.body;
     
-    if (items) order.items = items;
+    if (items) {
+      // Ensure items is array of strings
+      if (Array.isArray(items)) {
+        order.items = items.filter(item => item && typeof item === 'string' && item.trim());
+      }
+    }
     if (deliveryDate) order.deliveryDate = deliveryDate;
     if (status) order.status = status;
     
@@ -106,7 +93,7 @@ export const updateOrder = async (req, res, next) => {
   }
 };
 
-// Update order status (admin and supplier)
+// Update order status
 export const updateOrderStatus = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id);
@@ -136,7 +123,7 @@ export const updateOrderStatus = async (req, res, next) => {
   }
 };
 
-// Delete order (admin only)
+// Delete order
 export const deleteOrder = async (req, res, next) => {
   try {
     const order = await Order.findByIdAndDelete(req.params.id);

@@ -30,8 +30,8 @@ function Orders() {
         apiService.getOrders(),
         apiService.getSuppliers(),
       ]);
-      setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
-      setSuppliers(Array.isArray(suppliersRes.data) ? suppliersRes.data : []);
+      setOrders(Array.isArray(ordersRes) ? ordersRes : []);
+      setSuppliers(Array.isArray(suppliersRes) ? suppliersRes : []);
     } catch (error) {
       console.error('Orders fetch error:', error);
       toast.error('Failed to load data');
@@ -45,10 +45,16 @@ function Orders() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const itemsArray = formData.items
+        ? formData.items.split(',').map(item => item.trim()).filter(item => item)
+        : [];
+      
       const data = {
-        ...formData,
-        items: formData.items.split(',').map(item => item.trim()),
+        supplier: formData.supplier || null,
+        items: itemsArray,
+        deliveryDate: formData.deliveryDate || null,
       };
+      
       await apiService.createOrder(data);
       toast.success('Order created successfully');
       setShowModal(false);
@@ -183,7 +189,6 @@ function Orders() {
               value={formData.supplier}
               onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
               className="input-field w-full"
-              required
             >
               <option value="">Select a supplier</option>
               {suppliers.map((supplier) => (
@@ -203,7 +208,6 @@ function Orders() {
               onChange={(e) => setFormData({ ...formData, items: e.target.value })}
               placeholder="e.g., 50kg Rice, 30kg Beans, 10L Cooking Oil"
               className="input-field w-full min-h-[100px]"
-              required
             />
             <p className="text-xs text-dark-400 mt-1">Separate items with commas</p>
           </div>
@@ -214,7 +218,6 @@ function Orders() {
             value={formData.deliveryDate}
             onChange={(e) => setFormData({ ...formData, deliveryDate: e.target.value })}
             icon={Calendar}
-            required
           />
 
           <div className="flex gap-3 pt-4">

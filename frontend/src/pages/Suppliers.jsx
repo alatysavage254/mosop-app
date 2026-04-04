@@ -203,7 +203,6 @@ function Suppliers() {
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             icon={Store}
-            required
           />
           <Input
             label="Contact Information"
@@ -211,7 +210,6 @@ function Suppliers() {
             onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
             icon={Phone}
             placeholder="Phone or email"
-            required
           />
           <div>
             <label className="block text-sm font-medium text-dark-300 mb-2">

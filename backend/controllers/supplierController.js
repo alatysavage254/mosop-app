@@ -31,11 +31,8 @@ export const createSupplier = async (req, res, next) => {
   try {
     const { name, contact, itemsSupplied } = req.body;
     
-    if (!name || !contact?.phone || !contact?.email) {
-      return res.status(400).json({ error: 'Name, phone, and email are required' });
-    }
-    
-    if (!validateEmail(contact.email)) {
+    // Validate email format if provided
+    if (contact?.email && !validateEmail(contact.email)) {
       return res.status(400).json({ error: 'Invalid email format' });
     }
     
